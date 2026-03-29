@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronos — Líneas de tiempo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── LOGIN ──────────────────────────────────────────────── -->
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-mark">C</span>
+      <span class="logo-text">ronos</span>
+    </div>
+    <p class="login-sub">Líneas de tiempo compartidas</p>
+    <div class="form-field">
+      <label>Correo</label>
+      <input type="email" id="l-email" placeholder="tu@correo.com" autocomplete="email">
+    </div>
+    <div class="form-field">
+      <label>Contraseña</label>
+      <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-primary" onclick="login()">Entrar</button>
+    <p id="login-error" class="login-error"></p>
+    <p class="login-hint">¿Primera vez? <a href="#" onclick="verPrimerAdmin()">Crear cuenta admin</a></p>
+  </div>
+</div>
+
+<!-- ── APP PRINCIPAL ───────────────────────────────────────── -->
+<div id="app" class="app hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span class="logo-mark">C</span>
+        <span class="logo-text">ronos</span>
+      </div>
+      <button class="btn-icon" onclick="abrirModalTema()" title="Nuevo tema (T)">＋</button>
+    </div>
+
+    <div class="sidebar-temas" id="sidebar-temas">
+      <!-- Temas se renderizan aquí -->
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div>
+          <div class="user-name" id="user-name">—</div>
+          <div class="user-rol" id="user-rol">—</div>
+        </div>
+      </div>
+      <button class="btn-icon btn-logout" onclick="logout()" title="Cerrar sesión">⏻</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <div class="main-empty" id="main-empty">
+      <div class="empty-icon">◈</div>
+      <p>Selecciona un tema de la barra lateral</p>
+      <span class="kbd-hint">o presiona <kbd>T</kbd> para crear uno nuevo</span>
+    </div>
+
+    <div class="main-timeline hidden" id="main-timeline">
+      <div class="timeline-header">
+        <div>
+          <h1 class="timeline-title" id="timeline-title">—</h1>
+          <p class="timeline-desc" id="timeline-desc"></p>
+        </div>
+        <div class="timeline-actions">
+          <button class="btn-secondary" onclick="abrirModalEvento()" title="Nuevo evento (N)">
+            <span>＋</span> Nuevo evento
+          </button>
+        </div>
+      </div>
+
+      <div class="timeline-list" id="timeline-list">
+        <!-- Eventos se renderizan aquí -->
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ── MODAL EVENTO ────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-evento" onclick="cerrarModales(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-titulo-texto">Nuevo evento</h2>
+      <button class="btn-icon" onclick="cerrarTodosModales()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Fecha <span class="req">*</span></label>
+          <input type="date" id="ev-fecha">
+        </div>
+        <div class="form-field">
+          <label>Nº referencia</label>
+          <input type="text" id="ev-numero" placeholder="ej: 01, REF-42">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Título <span class="req">*</span></label>
+        <input type="text" id="ev-titulo" placeholder="Título del evento">
+      </div>
+      <div class="form-field">
+        <label>Descripción</label>
+        <textarea id="ev-desc" placeholder="Descripción del evento..." rows="3"></textarea>
+      </div>
+      <div class="form-field">
+        <label>Link (YouTube o página web)</label>
+        <input type="url" id="ev-link" placeholder="https://...">
+        <span class="field-hint">El tipo (YouTube / web) se detecta automáticamente</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger-ghost" id="btn-eliminar-evento" onclick="eliminarEventoActual()" style="display:none">Eliminar</button>
+      <div style="flex:1"></div>
+      <button class="btn-ghost" onclick="cerrarTodosModales()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarEvento()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL TEMA ──────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-tema" onclick="cerrarModales(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-tema-titulo">Nuevo tema</h2>
+      <button class="btn-icon" onclick="cerrarTodosModales()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-field" style="flex:1">
+          <label>Nombre <span class="req">*</span></label>
+          <input type="text" id="tema-nombre" placeholder="Nombre del tema">
+        </div>
+        <div class="form-field" style="width:80px">
+          <label>Color</label>
+          <input type="color" id="tema-color" value="#6366f1">
+        </div>
+        <div class="form-field" style="width:80px">
+          <label>Ícono</label>
+          <input type="text" id="tema-icono" placeholder="📁" maxlength="2" style="font-size:1.4rem;text-align:center">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Descripción</label>
+        <input type="text" id="tema-desc" placeholder="Descripción breve (opcional)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger-ghost" id="btn-eliminar-tema" onclick="eliminarTemaActual()" style="display:none">Eliminar</button>
+      <div style="flex:1"></div>
+      <button class="btn-ghost" onclick="cerrarTodosModales()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarTema()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL PRIMER ADMIN ──────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-admin" onclick="cerrarModales(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Crear cuenta administrador</h2>
+      <button class="btn-icon" onclick="cerrarTodosModales()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="info-text">Este formulario solo funciona si no hay ningún usuario registrado todavía.</p>
+      <div class="form-field">
+        <label>Nombre</label>
+        <input type="text" id="a-nombre" placeholder="Tu nombre">
+      </div>
+      <div class="form-field">
+        <label>Correo</label>
+        <input type="email" id="a-email" placeholder="tu@correo.com">
+      </div>
+      <div class="form-field">
+        <label>Contraseña</label>
+        <input type="password" id="a-pass" placeholder="mínimo 6 caracteres">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div style="flex:1"></div>
+      <button class="btn-ghost" onclick="cerrarTodosModales()">Cancelar</button>
+      <button class="btn-primary" onclick="crearPrimerAdmin()">Crear admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- Atajos teclado hint -->
+<div class="kbd-bar" id="kbd-bar">
+  <span><kbd>N</kbd> Nuevo evento</span>
+  <span><kbd>E</kbd> Editar</span>
+  <span><kbd>Del</kbd> Eliminar</span>
+  <span><kbd>↑↓</kbd> Navegar</span>
+  <span><kbd>T</kbd> Nuevo tema</span>
+  <span><kbd>?</kbd> Atajos</span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
